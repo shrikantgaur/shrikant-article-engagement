@@ -21,6 +21,31 @@ A lightweight, high-performance WordPress plugin designed to boost reader engage
 
 ---
 
+## 🖼️ Screenshots
+
+### 1. Admin Settings Dashboard
+![Admin Settings Dashboard](.github/assets/screenshot-1.png)
+
+### 2. Article Engagement Settings
+![Article Engagement Settings](.github/assets/screenshot-2.png)
+
+### 3. Appearance Settings & Consolidated Spam Protection
+![Appearance Settings](.github/assets/screenshot-3.png)
+
+### 4. Interactive 1:1 Live Preview Modal
+![Live Preview Modal](.github/assets/screenshot-4.png)
+
+### 5. Frontend Article Engagement Bar
+![Frontend Article Engagement Bar](.github/assets/screenshot-5.png)
+
+### 6. Privacy-Friendly Social Sharing Modal
+![Social Sharing Modal](.github/assets/screenshot-6.png)
+
+### 7. Mobile Sticky Engagement Bar
+![Mobile Sticky Engagement Bar](.github/assets/screenshot-7.png)
+
+---
+
 ## 📦 Installation
 
 1. Upload the `shrikant-article-engagement` folder to your `/wp-content/plugins/` directory.
