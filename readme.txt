@@ -64,13 +64,13 @@ The following third-party web services are used when a visitor clicks to share a
 
 == Screenshots ==
 
-1. Admin Settings Dashboard with 1:1 Live Preview Modal and spacious target post types tag-chip dropdown.
-2. Article Engagement Settings: Likes, Comments, and Sharing toggles.
-3. Appearance Settings & Consolidated Spam Protection Master Switch.
-4. Live Interactive 1:1 Mobile Simulation Preview Modal.
-5. Frontend Article Engagement Bar with Like counter and Comment scroll action.
-6. Privacy-Friendly Social Sharing Modal (WhatsApp, Facebook, X, Telegram, Copy Link).
-7. Mobile Sticky Engagement Bar with Floating Pill and Minimal Icons layout options.
+1. Admin Settings Dashboard
+2. Article Comments Settings
+3. Article Engagement Settings
+4. Appearance Settings & Consolidated Spam Protection
+5. Interactive: Live Preview Modal
+6. Frontend Article Engagement Bar
+7. Frontend Article Engagement Comments section
 
 == Changelog ==
 
