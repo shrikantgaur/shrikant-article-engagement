@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Shrikant Article Engagement – Likes, Guest Comments & Social Sharing
- * Plugin URI:        https://wordpress.org/plugins/shrikant-article-engagement/
+ * Plugin URI:        https://github.com/shrikantgaur/shrikant-article-engagement
  * Description:       Lightweight 1-click likes, email-optional guest comments, and social sharing bar for WordPress articles.
  * Version:           1.0.0
  * Author:            shrikantgaur
