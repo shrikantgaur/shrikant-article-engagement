@@ -21,6 +21,13 @@ A lightweight, high-performance WordPress plugin designed to boost reader engage
 
 ---
 
+## 🚀 Try Live Demo
+
+Experience the plugin instantly without setting up a server:
+
+* 🌐 **[WordPress Playground Demo](https://playground.wordpress.net/?plugin=shrikant-article-engagement)** — Instant in-browser WordPress demo with plugin pre-loaded.
+* ⚡ **[TasteWP Sandbox Demo](https://tastewp.com/new?pre_install_plugin=shrikant-article-engagement)** — Launch a free 1-click temporary WordPress admin dashboard.
+
 ## 🖼️ Screenshots
 
 ### 1. Admin Settings Dashboard

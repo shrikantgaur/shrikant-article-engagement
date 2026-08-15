@@ -26,6 +26,13 @@ The plugin improves the native WordPress content experience by providing:
 * Built-in lightweight anti-spam protection (Honeypot, Submission Time Protection, Rate Limiting, Duplicate Protection)
 * Full compatibility with native WordPress comment moderation
 
+== Live Demo ==
+
+Try the plugin live without any setup or installation:
+
+* [WordPress Playground Demo](https://playground.wordpress.net/?plugin=shrikant-article-engagement) (Instant in-browser WordPress demo)
+* [TasteWP Sandbox Demo](https://tastewp.com/new?pre_install_plugin=shrikant-article-engagement) (1-click temporary WordPress admin site)
+
 == Installation ==
 
 1. Upload the `shrikant-article-engagement` directory to `/wp-content/plugins/`.
