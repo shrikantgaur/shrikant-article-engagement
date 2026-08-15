@@ -14,6 +14,9 @@ Lightweight 1-click likes, email-optional guest comments, and social sharing bar
 
 Shrikant Article Engagement is a lightweight WordPress plugin designed to improve reader engagement on news, magazine, blog, and content websites.
 
+* **Live Demo (Browser)**: [Try on WordPress Playground](https://playground.wordpress.net/?plugin=shrikant-article-engagement) (Auto-installs & runs instantly in your browser)
+* **Live Demo (Sandbox)**: [Test Drive on TasteWP](https://tastewp.com/new?pre_install_plugin=shrikant-article-engagement) (1-click auto-installs on a free sandbox admin site)
+
 The plugin improves the native WordPress content experience by providing:
 
 * Highly visible article engagement controls (Like, Comment, Share)
@@ -25,13 +28,6 @@ The plugin improves the native WordPress content experience by providing:
 * Optional floating comment button and mobile sticky engagement bar
 * Built-in lightweight anti-spam protection (Honeypot, Submission Time Protection, Rate Limiting, Duplicate Protection)
 * Full compatibility with native WordPress comment moderation
-
-== Live Demo ==
-
-Try the plugin live without any setup or installation:
-
-* [WordPress Playground Demo](https://playground.wordpress.net/?plugin=shrikant-article-engagement) (Instant in-browser WordPress demo)
-* [TasteWP Sandbox Demo](https://tastewp.com/new?pre_install_plugin=shrikant-article-engagement) (1-click temporary WordPress admin site)
 
 == Installation ==
 
