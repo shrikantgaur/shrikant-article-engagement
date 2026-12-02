@@ -97,8 +97,8 @@ $shrikant_article_engagement_bar_class = 'shrikant-article-engagement shrikant-a
 			<?php if ( $down_reasons ) : ?>
 				<fieldset>
 					<legend><?php esc_html_e( 'What was missing?', 'shrikant-article-engagement' ); ?></legend>
-					<?php foreach ( $down_reasons as $i => $reason ) : ?>
-						<label class="shrikant-ae-reason"><input type="radio" name="reason" value="<?php echo esc_attr( $reason ); ?>"> <?php echo esc_html( $reason ); ?></label>
+					<?php foreach ( $down_reasons as $shrikant_article_engagement_reason ) : ?>
+						<label class="shrikant-ae-reason"><input type="radio" name="reason" value="<?php echo esc_attr( $shrikant_article_engagement_reason ); ?>"> <?php echo esc_html( $shrikant_article_engagement_reason ); ?></label>
 					<?php endforeach; ?>
 				</fieldset>
 			<?php endif; ?>

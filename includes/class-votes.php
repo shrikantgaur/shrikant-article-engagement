@@ -118,10 +118,10 @@ class Shrikant_Article_Engagement_Votes {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->query(
 				$wpdb->prepare(
-					"INSERT INTO {$table} (post_id, voter, vote, reason, note, source, created_at, updated_at)
+					'INSERT INTO %i (post_id, voter, vote, reason, note, source, created_at, updated_at)
 					 VALUES (%d, %s, %d, %s, %s, %s, %s, %s)
-					 ON DUPLICATE KEY UPDATE vote = VALUES(vote), reason = VALUES(reason), note = VALUES(note), source = VALUES(source), updated_at = VALUES(updated_at)",
-					$post_id, $voter, $vote, $reason, $note, $source, $now, $now
+					 ON DUPLICATE KEY UPDATE vote = VALUES(vote), reason = VALUES(reason), note = VALUES(note), source = VALUES(source), updated_at = VALUES(updated_at)',
+					$table, $post_id, $voter, $vote, $reason, $note, $source, $now, $now
 				)
 			);
 		}
@@ -143,7 +143,7 @@ class Shrikant_Article_Engagement_Votes {
 		global $wpdb;
 		$table = self::table();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$row  = $wpdb->get_row( $wpdb->prepare( "SELECT SUM(vote = 1) AS up, SUM(vote = -1) AS down FROM {$table} WHERE post_id = %d", $post_id ) );
+		$row  = $wpdb->get_row( $wpdb->prepare( 'SELECT SUM(vote = 1) AS up, SUM(vote = -1) AS down FROM %i WHERE post_id = %d', $table, $post_id ) );
 		$up   = (int) ( $row->up ?? 0 ) + (int) get_post_meta( $post_id, self::META_LEGACY_LIKES, true );
 		$down = (int) ( $row->down ?? 0 );
 		update_post_meta( $post_id, Shrikant_Article_Engagement_Likes::META_LIKE_COUNT, $up );
@@ -170,9 +170,10 @@ class Shrikant_Article_Engagement_Votes {
 		}
 		if ( $voter && $post_ids ) {
 			$table = self::table();
-			$in    = implode( ',', array_map( 'intval', $post_ids ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$mine = $wpdb->get_results( $wpdb->prepare( "SELECT post_id, vote FROM {$table} WHERE voter = %s AND post_id IN ({$in})", $voter ) );
+			$ids   = array_map( 'intval', $post_ids );
+			$marks = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $marks is only %d placeholders, one per id.
+			$mine = $wpdb->get_results( $wpdb->prepare( "SELECT post_id, vote FROM %i WHERE voter = %s AND post_id IN ({$marks})", array_merge( array( $table, $voter ), $ids ) ) );
 			foreach ( (array) $mine as $m ) {
 				$out[ (int) $m->post_id ]['my'] = (int) $m->vote;
 			}

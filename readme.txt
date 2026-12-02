@@ -2,7 +2,7 @@
 Contributors: shrikantgaur
 Tags: article engagement, likes, guest comments, social share, mobile sticky
 Requires at least: 6.5
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.1
 Stable tag: 1.1.0
 License: GPLv2 or later

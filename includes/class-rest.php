@@ -66,7 +66,8 @@ class Shrikant_Article_Engagement_Rest {
 	 * Never let a page or REST cache store these answers.
 	 */
 	private function no_cache(): void {
-		do_action( 'litespeed_control_set_nocache', 'shrikant-article-engagement vote state' );
+		// LiteSpeed Cache's own hook (its name is theirs, not ours): skip caching this response.
+		do_action( 'litespeed_control_set_nocache', 'shrikant-article-engagement vote state' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
 		}

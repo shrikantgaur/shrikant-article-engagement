@@ -59,11 +59,11 @@ class Shrikant_Article_Engagement_Insights {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$sort = isset( $_GET['sort'] ) && in_array( $_GET['sort'], array( 'up', 'down', 'rate' ), true ) ? sanitize_key( $_GET['sort'] ) : 'up';
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$tot = $wpdb->get_row( $wpdb->prepare( "SELECT SUM(vote = 1) up, SUM(vote = -1) down, COUNT(DISTINCT voter) voters, SUM(source = 'app') app FROM {$table} WHERE updated_at >= %s", $since ) );
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT post_id, SUM(vote = 1) up, SUM(vote = -1) down FROM {$table} WHERE updated_at >= %s GROUP BY post_id", $since ) );
-		$why  = $wpdb->get_results( $wpdb->prepare( "SELECT reason, COUNT(*) n FROM {$table} WHERE vote = -1 AND updated_at >= %s GROUP BY reason ORDER BY n DESC", $since ) );
-		$notes = $wpdb->get_results( $wpdb->prepare( "SELECT post_id, reason, note, source, updated_at FROM {$table} WHERE vote = -1 AND updated_at >= %s ORDER BY updated_at DESC LIMIT 50", $since ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- a read-only report on the plugin's own table.
+		$tot = $wpdb->get_row( $wpdb->prepare( "SELECT SUM(vote = 1) up, SUM(vote = -1) down, COUNT(DISTINCT voter) voters, SUM(source = 'app') app FROM %i WHERE updated_at >= %s", $table, $since ) );
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT post_id, SUM(vote = 1) up, SUM(vote = -1) down FROM %i WHERE updated_at >= %s GROUP BY post_id", $table, $since ) );
+		$why  = $wpdb->get_results( $wpdb->prepare( "SELECT reason, COUNT(*) n FROM %i WHERE vote = -1 AND updated_at >= %s GROUP BY reason ORDER BY n DESC", $table, $since ) );
+		$notes = $wpdb->get_results( $wpdb->prepare( "SELECT post_id, reason, note, source, updated_at FROM %i WHERE vote = -1 AND updated_at >= %s ORDER BY updated_at DESC LIMIT 50", $table, $since ) );
 		// phpcs:enable
 
 		$has_views = function_exists( 'pvc_get_post_views' );
