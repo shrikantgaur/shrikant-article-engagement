@@ -36,6 +36,12 @@ class Shrikant_Article_Engagement_Settings {
 			'like_text'                  => __( 'Like', 'shrikant-article-engagement' ),
 			'liked_text'                 => __( 'Liked', 'shrikant-article-engagement' ),
 			'show_like_count'            => true,
+			'vote_style'                 => 'like', // like | helpful (1.1)
+			'helpful_question'           => __( 'Was this helpful?', 'shrikant-article-engagement' ),
+			'down_text'                  => __( 'No', 'shrikant-article-engagement' ),
+			'down_reasons'               => implode( "\n", array( __( 'Hard to understand', 'shrikant-article-engagement' ), __( 'Out of date', 'shrikant-article-engagement' ), __( 'Has a mistake', 'shrikant-article-engagement' ), __( 'Did not answer my question', 'shrikant-article-engagement' ) ) ),
+			'thanks_text'                => __( 'Thanks for telling us!', 'shrikant-article-engagement' ),
+			'count_min'                  => 0, // hide the like count until it reaches this (1.1)
 			'enable_sharing'             => true,
 			'share_services'             => array( 'whatsapp', 'facebook', 'x', 'telegram', 'copy_link' ),
 			'use_native_share'           => true,
@@ -170,6 +176,15 @@ class Shrikant_Article_Engagement_Settings {
 		$sanitized['name_placeholder']    = ! empty( $input['name_placeholder'] ) ? sanitize_text_field( $input['name_placeholder'] ) : $defaults['name_placeholder'];
 		$sanitized['email_placeholder']   = ! empty( $input['email_placeholder'] ) ? sanitize_text_field( $input['email_placeholder'] ) : $defaults['email_placeholder'];
 		$sanitized['comment_placeholder'] = ! empty( $input['comment_placeholder'] ) ? sanitize_text_field( $input['comment_placeholder'] ) : $defaults['comment_placeholder'];
+
+		// 1.1: vote style, helpful texts, reasons, count threshold
+		$sanitized['vote_style']       = in_array( $input['vote_style'] ?? '', array( 'like', 'helpful' ), true ) ? $input['vote_style'] : 'like';
+		$sanitized['helpful_question'] = ! empty( $input['helpful_question'] ) ? sanitize_text_field( $input['helpful_question'] ) : $defaults['helpful_question'];
+		$sanitized['down_text']        = ! empty( $input['down_text'] ) ? sanitize_text_field( $input['down_text'] ) : $defaults['down_text'];
+		$sanitized['thanks_text']      = ! empty( $input['thanks_text'] ) ? sanitize_text_field( $input['thanks_text'] ) : $defaults['thanks_text'];
+		$reasons                       = array_filter( array_map( 'sanitize_text_field', explode( "\n", (string) ( $input['down_reasons'] ?? '' ) ) ) );
+		$sanitized['down_reasons']     = implode( "\n", array_slice( array_map( function ( $r ) { return mb_substr( $r, 0, 64 ); }, $reasons ), 0, 8 ) );
+		$sanitized['count_min']        = isset( $input['count_min'] ) ? max( 0, min( 1000, (int) $input['count_min'] ) ) : 0;
 
 		// Color
 		$color = sanitize_hex_color( $input['primary_color'] ?? '' );

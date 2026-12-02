@@ -2,9 +2,9 @@
 Contributors: shrikantgaur
 Tags: article engagement, likes, guest comments, social share, mobile sticky
 Requires at least: 6.5
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,22 @@ The plugin improves the native WordPress content experience by providing:
 3. Configure settings under 'Article Engagement' in the WordPress admin dashboard.
 
 == Frequently Asked Questions ==
+
+= Does it work with page caching (LiteSpeed, WP Rocket, Cloudflare)? =
+
+Yes. Since 1.1 the page is rendered the same for everyone and the browser fills in the like count and the visitor's own vote after load, through the REST API. There is no nonce in the page, so nothing expires while the page sits in a cache.
+
+= What is "Was this helpful?" mode? =
+
+Under Article Engagement → Likes & Sharing, set Vote Style to "Was this helpful? (Yes / No)". Readers who pick No can choose a reason (you set the list) and leave a short note. Article Engagement → Insights shows which articles readers find helpful, which they do not, and why.
+
+= Can an app use it? =
+
+Yes. `GET /wp-json/shrikant-ae/v1/state?ids=12,34` returns counts and the caller's vote; `POST /wp-json/shrikant-ae/v1/vote` with `{"post_id":12,"vote":1}` (1, -1 or 0 to remove) records one. Send an anonymous id of 16–64 hex characters in the `X-SAE-Voter` header, and `X-SAE-Client: app` to have the vote counted as coming from an app.
+
+= What does it store about visitors? =
+
+A random id kept in the visitor's browser (local storage and a `shrikant_ae_vid` cookie), stored only in hashed form, plus the vote and any reason or note they choose to give. No name, email or IP address.
 
 = Does this replace native WordPress comments? =
 No. The plugin extends native WordPress comments without modifying database tables or replacing theme architecture.
@@ -76,6 +92,17 @@ The following third-party web services are used when a visitor clicks to share a
 7. Frontend Article Engagement Comments section
 
 == Changelog ==
+
+= 1.1.0 =
+* New: works behind full-page caches — counts and the visitor's own vote load after the page, so a liked article stays liked on the next visit.
+* New: "Was this helpful?" mode with Yes / No, reasons you choose, and an optional note.
+* New: Insights screen — helpful and not-helpful counts per article, % helpful, likes per 100 views (with a views plugin), and the latest feedback.
+* New: REST API for apps (`shrikant-ae/v1/state`, `shrikant-ae/v1/vote`).
+* New: hide the like count until it reaches a number you set.
+* New: Like and Liked button texts can be edited (they were reset on every save in 1.0).
+* Improved: votes have their own table and counts are recounted after every vote, so simultaneous votes are never lost. Existing 1.0 counts are kept.
+* Improved: messages appear on the page for screen readers instead of browser alerts.
+* Improved: buttons keep their colour in themes that colour every link in a post.
 
 = 1.0.0 =
 * Initial public release on WordPress.org.

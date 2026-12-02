@@ -77,10 +77,17 @@ class Shrikant_Article_Engagement_Renderer {
 		$enable_likes       = Shrikant_Article_Engagement_Settings::get( 'enable_likes', true );
 		$like_count         = Shrikant_Article_Engagement_Likes::get_like_count( $post_id );
 		$like_count_fmt     = Shrikant_Article_Engagement_Likes::format_count( $like_count );
-		$has_liked          = Shrikant_Article_Engagement_Likes::has_user_liked( $post_id );
+		// Rendered neutral: the page may be cached for everyone, so the visitor's own
+		// vote is filled in by the browser after load (1.1).
+		$has_liked          = false;
 		$like_text          = Shrikant_Article_Engagement_Settings::get( 'like_text', __( 'Like', 'shrikant-article-engagement' ) );
+		$vote_style         = Shrikant_Article_Engagement_Settings::get( 'vote_style', 'like' );
+		$helpful_question   = Shrikant_Article_Engagement_Settings::get( 'helpful_question', __( 'Was this helpful?', 'shrikant-article-engagement' ) );
+		$down_text          = Shrikant_Article_Engagement_Settings::get( 'down_text', __( 'No', 'shrikant-article-engagement' ) );
+		$down_reasons       = Shrikant_Article_Engagement_Votes::reasons();
 		$liked_text         = Shrikant_Article_Engagement_Settings::get( 'liked_text', __( 'Liked', 'shrikant-article-engagement' ) );
-		$show_like_count    = Shrikant_Article_Engagement_Settings::get( 'show_like_count', true );
+		$show_like_count    = Shrikant_Article_Engagement_Settings::get( 'show_like_count', true )
+			&& $like_count >= (int) Shrikant_Article_Engagement_Settings::get( 'count_min', 0 );
 
 		$scroll_comments    = Shrikant_Article_Engagement_Settings::get( 'scroll_to_comments', true );
 		$comment_count      = get_comments_number( $post_id );
@@ -198,7 +205,7 @@ class Shrikant_Article_Engagement_Renderer {
 			$enable_likes       = Shrikant_Article_Engagement_Settings::get( 'enable_likes', true );
 			$like_count         = Shrikant_Article_Engagement_Likes::get_like_count( $post_id );
 			$like_count_fmt     = Shrikant_Article_Engagement_Likes::format_count( $like_count );
-			$has_liked          = Shrikant_Article_Engagement_Likes::has_user_liked( $post_id );
+			$has_liked          = false; // filled in by the browser (1.1)
 			$comment_count      = get_comments_number( $post_id );
 			$comment_count_fmt  = Shrikant_Article_Engagement_Likes::format_count( (int) $comment_count );
 			$mobile_sticky_style= Shrikant_Article_Engagement_Settings::get( 'mobile_sticky_style', 'floating_pill' );

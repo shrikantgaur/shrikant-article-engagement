@@ -31,7 +31,7 @@ class Shrikant_Article_Engagement_Privacy {
 		$content = sprintf(
 			'<h2>%s</h2><p>%s</p>',
 			esc_html__( 'Shrikant Article Engagement', 'shrikant-article-engagement' ),
-			esc_html__( 'When visitors engage with articles on this website using the Shrikant Article Engagement features (Likes, Comments, Sharing), we store lightweight data strictly required for site functionality. Likes by registered users are associated with their user profile. Likes by guest visitors utilize temporary secure cookies. Comment submissions are processed via the native WordPress comment system and respect site moderation rules. We do not store raw IP addresses permanently or transmit engagement data to external third parties.', 'shrikant-article-engagement' )
+			esc_html__( 'When you like an article or tell us whether it was helpful, your browser keeps a random visitor id (in local storage and a cookie named shrikant_ae_vid, kept for 2 years) so that you vote only once and can see your own vote. We store your vote, the reason and note you choose to give, and a scrambled (hashed) form of that id — not your name, email address or IP address. Comments go through the normal WordPress comment system and its moderation. Share buttons open the chosen site only when you click them. Engagement data is not sent to any third party.', 'shrikant-article-engagement' )
 		);
 
 		wp_add_privacy_policy_content( __( 'Shrikant Article Engagement', 'shrikant-article-engagement' ), $content );

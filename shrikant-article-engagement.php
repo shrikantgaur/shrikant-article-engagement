@@ -3,7 +3,7 @@
  * Plugin Name:       Shrikant Article Engagement – Likes, Guest Comments & Social Sharing
  * Plugin URI:        https://github.com/shrikantgaur/shrikant-article-engagement
  * Description:       Lightweight 1-click likes, email-optional guest comments, and social sharing bar for WordPress articles.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Author:            shrikantgaur
  * Author URI:        https://profiles.wordpress.org/shrikantgaur/
  * License:           GPL-2.0-or-later
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define plugin constants.
-define( 'SHRIKANT_ARTICLE_ENGAGEMENT_VERSION', '1.0.0' );
+define( 'SHRIKANT_ARTICLE_ENGAGEMENT_VERSION', '1.1.0' );
 define( 'SHRIKANT_ARTICLE_ENGAGEMENT_FILE', __FILE__ );
 define( 'SHRIKANT_ARTICLE_ENGAGEMENT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SHRIKANT_ARTICLE_ENGAGEMENT_URL', plugin_dir_url( __FILE__ ) );
@@ -37,6 +37,9 @@ require_once SHRIKANT_ARTICLE_ENGAGEMENT_PATH . 'includes/class-plugin.php';
 function shrikant_article_engagement_activate() {
 	require_once SHRIKANT_ARTICLE_ENGAGEMENT_PATH . 'includes/class-settings.php';
 	Shrikant_Article_Engagement_Settings::set_defaults();
+	require_once SHRIKANT_ARTICLE_ENGAGEMENT_PATH . 'includes/class-likes.php';
+	require_once SHRIKANT_ARTICLE_ENGAGEMENT_PATH . 'includes/class-votes.php';
+	Shrikant_Article_Engagement_Votes::maybe_install();
 }
 register_activation_hook( __FILE__, 'shrikant_article_engagement_activate' );
 

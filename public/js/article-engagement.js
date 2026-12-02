@@ -64,76 +64,163 @@ document.addEventListener('DOMContentLoaded', function () {
 	});
 
 	// ==========================================================================
-	// 2. Like / Unlike AJAX Handling
+	// 2. Likes and "was this helpful?" votes (1.1: REST, works behind page caches)
 	// ==========================================================================
+	// The page can be served from a cache for everyone, so it is rendered neutral and
+	// this fills in the counts and the visitor's own vote after load. The visitor is
+	// an anonymous random id kept in this browser (localStorage, with a cookie copy).
 
-	function handleLikeToggle(e) {
-		e.preventDefault();
-		var btn = this;
+	var VID_KEY = 'shrikant_ae_vid';
 
-		if (btn.classList.contains('is-busy')) {
-			return;
+	function readCookie(name) {
+		var m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+		return m ? decodeURIComponent(m[1]) : '';
+	}
+
+	function voterId() {
+		var id = '';
+		try { id = localStorage.getItem(VID_KEY) || ''; } catch (e) {}
+		if (!/^[a-f0-9-]{16,64}$/.test(id)) { id = readCookie(VID_KEY); }
+		if (!/^[a-f0-9-]{16,64}$/.test(id)) {
+			var bytes = new Uint8Array(16);
+			(window.crypto || window.msCrypto).getRandomValues(bytes);
+			id = Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
 		}
+		try { localStorage.setItem(VID_KEY, id); } catch (e) {}
+		document.cookie = VID_KEY + '=' + id + '; path=/; max-age=' + (2 * 365 * 24 * 3600) + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+		return id;
+	}
 
-		var postId = btn.getAttribute('data-post-id') || config.post_id;
-		if (!postId || !config.ajax_url) {
-			return;
-		}
-
-		btn.classList.add('is-busy');
-
-		var formData = new FormData();
-		formData.append('action', 'shrikant_ae_toggle_like');
-		formData.append('nonce', config.nonce);
-		formData.append('post_id', postId);
-
-		fetch(config.ajax_url, {
-			method: 'POST',
-			body: formData,
-			credentials: 'same-origin'
-		})
-		.then(function (response) {
-			return response.json();
-		})
-		.then(function (res) {
-			btn.classList.remove('is-busy');
-
-			if (res.success && res.data) {
-				var allLikeBtns = document.querySelectorAll('.shrikant-ae-btn--like[data-post-id="' + postId + '"]');
-				allLikeBtns.forEach(function (lBtn) {
-					var countEl = lBtn.querySelector('.shrikant-ae-like-count, .shrikant-ae-sticky-count');
-					var textEl = lBtn.querySelector('.shrikant-ae-like-text');
-
-					if (res.data.liked) {
-						lBtn.classList.add('is-liked');
-						lBtn.setAttribute('aria-pressed', 'true');
-						lBtn.setAttribute('aria-label', config.liked_aria || 'Unlike this article');
-						if (textEl) { textEl.textContent = config.liked_text || 'Liked'; }
-					} else {
-						lBtn.classList.remove('is-liked');
-						lBtn.setAttribute('aria-pressed', 'false');
-						lBtn.setAttribute('aria-label', config.like_aria || 'Like this article');
-						if (textEl) { textEl.textContent = config.like_text || 'Like'; }
-					}
-
-					if (countEl) {
-						countEl.textContent = res.data.count_formatted;
-					}
-				});
-			} else {
-				alert(res.data && res.data.message ? res.data.message : (config.error_msg || 'Unable to update like.'));
-			}
-		})
-		.catch(function () {
-			btn.classList.remove('is-busy');
-			alert(config.error_msg || 'Unable to update like.');
+	function api(path, opts) {
+		opts = opts || {};
+		opts.headers = Object.assign({ 'X-SAE-Voter': voterId() }, opts.headers || {});
+		opts.credentials = 'omit';
+		return fetch(config.rest_url.replace(/\/$/, '') + path, opts).then(function (r) {
+			return r.json().then(function (j) { if (!r.ok) { throw j; } return j; });
 		});
 	}
 
-	var likeBtns = document.querySelectorAll('.shrikant-ae-btn--like');
-	likeBtns.forEach(function (btn) {
-		btn.addEventListener('click', handleLikeToggle);
+	function say(postId, text) {
+		var bar = document.getElementById('shrikant-ae-bar-' + postId);
+		var el = bar && bar.querySelector('.shrikant-ae-status');
+		if (!el) { return; }
+		el.textContent = '';
+		setTimeout(function () { el.textContent = text; }, 30);
+	}
+
+	function paint(state) {
+		var id = state.post_id;
+		document.querySelectorAll('.shrikant-ae-btn--like[data-post-id="' + id + '"]').forEach(function (b) {
+			var on = state.my === 1;
+			b.classList.toggle('is-liked', on);
+			b.setAttribute('aria-pressed', on ? 'true' : 'false');
+			var label = on ? (config.liked_text || 'Liked') : (config.like_text || 'Like');
+			if (config.vote_style !== 'helpful') {
+				var t = b.querySelector('.shrikant-ae-like-text');
+				if (t) { t.textContent = label; }
+			}
+			var c = b.querySelector('.shrikant-ae-like-count, .shrikant-ae-sticky-count');
+			if (c) { c.textContent = state.up_label; c.hidden = !state.show_count; }
+			// The sticky button shows only an icon and a number: its name must include
+			// that number (WCAG 2.5.3). The main button is named by its visible text.
+			if (b.classList.contains('shrikant-ae-sticky-btn')) {
+				b.setAttribute('aria-label', label + (state.show_count ? ' ' + state.up_label : ''));
+			}
+		});
+		document.querySelectorAll('.shrikant-ae-btn--down[data-post-id="' + id + '"]').forEach(function (b) {
+			var on = state.my === -1;
+			b.classList.toggle('is-down', on);
+			b.setAttribute('aria-pressed', on ? 'true' : 'false');
+		});
+	}
+
+	function vote(postId, value, extra) {
+		var body = Object.assign({ post_id: +postId, vote: value }, extra || {});
+		return api('/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+			.then(function (state) { paint(state); return state; });
+	}
+
+	function currentVote(postId) {
+		var b = document.querySelector('.shrikant-ae-btn--like[data-post-id="' + postId + '"]');
+		var d = document.querySelector('.shrikant-ae-btn--down[data-post-id="' + postId + '"]');
+		return b && b.classList.contains('is-liked') ? 1 : (d && d.classList.contains('is-down') ? -1 : 0);
+	}
+
+	function busy(btn, on) { btn.classList.toggle('is-busy', on); btn.disabled = on; }
+
+	function onLike(e) {
+		e.preventDefault();
+		var btn = this, postId = btn.getAttribute('data-post-id') || config.post_id;
+		if (!postId || !config.rest_url || btn.classList.contains('is-busy')) { return; }
+		var before = currentVote(postId), next = before === 1 ? 0 : 1;
+		hideWhy(postId);
+		busy(btn, true);
+		vote(postId, next).then(function () {
+			busy(btn, false);
+			say(postId, next === 1 ? (config.thanks_text || 'Thanks!') : (config.removed_text || 'Your vote was removed.'));
+		}).catch(function (err) {
+			busy(btn, false);
+			say(postId, (err && err.message) || config.error_msg || 'Unable to update. Please try again.');
+		});
+	}
+
+	function hideWhy(postId) {
+		var f = document.getElementById('shrikant-ae-why-' + postId);
+		if (f) { f.hidden = true; }
+		document.querySelectorAll('.shrikant-ae-btn--down[data-post-id="' + postId + '"]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+	}
+
+	function onDown(e) {
+		e.preventDefault();
+		var btn = this, postId = btn.getAttribute('data-post-id') || config.post_id;
+		if (!postId || btn.classList.contains('is-busy')) { return; }
+		if (currentVote(postId) === -1) {
+			busy(btn, true);
+			vote(postId, 0).then(function () { busy(btn, false); hideWhy(postId); say(postId, config.removed_text || 'Your vote was removed.'); })
+				.catch(function (err) { busy(btn, false); say(postId, (err && err.message) || config.error_msg); });
+			return;
+		}
+		busy(btn, true);
+		vote(postId, -1).then(function () {
+			busy(btn, false);
+			var f = document.getElementById('shrikant-ae-why-' + postId);
+			if (f) {
+				f.hidden = false;
+				btn.setAttribute('aria-expanded', 'true');
+				var first = f.querySelector('input, textarea');
+				if (first) { first.focus(); }
+			} else {
+				say(postId, config.thanks_text || 'Thanks!');
+			}
+		}).catch(function (err) { busy(btn, false); say(postId, (err && err.message) || config.error_msg); });
+	}
+
+	function onWhy(e) {
+		e.preventDefault();
+		var f = this, postId = f.getAttribute('data-post-id');
+		var r = f.querySelector('input[name="reason"]:checked');
+		var send = f.querySelector('.shrikant-ae-why-send');
+		busy(send, true);
+		vote(postId, -1, { reason: r ? r.value : '', note: (f.querySelector('textarea') || {}).value || '' }).then(function () {
+			busy(send, false);
+			hideWhy(postId);
+			say(postId, config.sent_text || 'Sent — thank you!');
+		}).catch(function (err) { busy(send, false); say(postId, (err && err.message) || config.error_msg); });
+	}
+
+	document.querySelectorAll('.shrikant-ae-btn--like').forEach(function (b) { b.addEventListener('click', onLike); });
+	document.querySelectorAll('.shrikant-ae-btn--down').forEach(function (b) { b.addEventListener('click', onDown); });
+	document.querySelectorAll('.shrikant-ae-why').forEach(function (f) { f.addEventListener('submit', onWhy); });
+
+	// Fill in counts and this visitor's vote.
+	var ids = [];
+	document.querySelectorAll('.shrikant-ae-btn--like[data-post-id]').forEach(function (b) {
+		var id = b.getAttribute('data-post-id');
+		if (ids.indexOf(id) === -1) { ids.push(id); }
 	});
+	if (ids.length && config.rest_url) {
+		api('/state?ids=' + ids.join(',')).then(function (j) { (j.posts || []).forEach(paint); }).catch(function () {});
+	}
 
 	// ==========================================================================
 	// 3. Share Action & Modal Dialog

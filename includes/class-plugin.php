@@ -47,12 +47,15 @@ class Shrikant_Article_Engagement_Plugin {
 		require_once SHRIKANT_ARTICLE_ENGAGEMENT_PATH . 'includes/class-rate-limiter.php';
 		require_once SHRIKANT_ARTICLE_ENGAGEMENT_PATH . 'includes/class-comments.php';
 		require_once SHRIKANT_ARTICLE_ENGAGEMENT_PATH . 'includes/class-likes.php';
+		require_once SHRIKANT_ARTICLE_ENGAGEMENT_PATH . 'includes/class-votes.php';
+		require_once SHRIKANT_ARTICLE_ENGAGEMENT_PATH . 'includes/class-rest.php';
 		require_once SHRIKANT_ARTICLE_ENGAGEMENT_PATH . 'includes/class-sharing.php';
 		require_once SHRIKANT_ARTICLE_ENGAGEMENT_PATH . 'includes/class-renderer.php';
 		require_once SHRIKANT_ARTICLE_ENGAGEMENT_PATH . 'includes/class-privacy.php';
 
 		if ( is_admin() ) {
 			require_once SHRIKANT_ARTICLE_ENGAGEMENT_PATH . 'admin/class-admin.php';
+			require_once SHRIKANT_ARTICLE_ENGAGEMENT_PATH . 'admin/class-insights.php';
 		}
 	}
 
@@ -60,17 +63,22 @@ class Shrikant_Article_Engagement_Plugin {
 	 * Run plugin initialization and register hooks.
 	 */
 	public function run(): void {
+		// Create or upgrade the votes table (a cheap option check when up to date).
+		Shrikant_Article_Engagement_Votes::maybe_install();
+
 		// Register frontend enqueues
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_public_assets' ) );
 
 		// Initialize sub-components
 		( new Shrikant_Article_Engagement_Comments() )->register_hooks();
 		( new Shrikant_Article_Engagement_Likes() )->register_hooks();
+		( new Shrikant_Article_Engagement_Rest() )->register_hooks();
 		( new Shrikant_Article_Engagement_Renderer() )->register_hooks();
 		( new Shrikant_Article_Engagement_Privacy() )->register_hooks();
 
 		if ( is_admin() ) {
 			( new Shrikant_Article_Engagement_Admin() )->register_hooks();
+			( new Shrikant_Article_Engagement_Insights() )->register_hooks();
 		}
 	}
 
@@ -124,9 +132,14 @@ class Shrikant_Article_Engagement_Plugin {
 			'shrikant-article-engagement',
 			'ShrikantArticleEngagementData',
 			array(
-				'ajax_url'         => admin_url( 'admin-ajax.php' ),
-				'nonce'            => Shrikant_Article_Engagement_Security::create_nonce(),
+				// No nonce: pages are often cached for longer than a nonce lives. Votes go
+				// to the REST API, which identifies the visitor by an anonymous id instead.
+				'rest_url'         => esc_url_raw( rest_url( Shrikant_Article_Engagement_Rest::NS ) ),
 				'post_id'          => $post_id,
+				'vote_style'       => Shrikant_Article_Engagement_Settings::get( 'vote_style', 'like' ),
+				'thanks_text'      => Shrikant_Article_Engagement_Settings::get( 'thanks_text', __( 'Thanks for telling us!', 'shrikant-article-engagement' ) ),
+				'removed_text'     => __( 'Your vote was removed.', 'shrikant-article-engagement' ),
+				'sent_text'        => Shrikant_Article_Engagement_Settings::get( 'thanks_text', __( 'Sent — thank you!', 'shrikant-article-engagement' ) ),
 				'canonical_url'    => get_permalink( $post_id ),
 				'use_native_share' => (bool) Shrikant_Article_Engagement_Settings::get( 'use_native_share', true ),
 				'like_text'        => Shrikant_Article_Engagement_Settings::get( 'like_text', __( 'Like', 'shrikant-article-engagement' ) ),
