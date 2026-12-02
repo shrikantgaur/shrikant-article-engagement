@@ -172,7 +172,7 @@ class Shrikant_Article_Engagement_Votes {
 			$table = self::table();
 			$ids   = array_map( 'intval', $post_ids );
 			$marks = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $marks is only %d placeholders, one per id.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $marks is one %d per id; the table, the voter and every id are passed in the array.
 			$mine = $wpdb->get_results( $wpdb->prepare( "SELECT post_id, vote FROM %i WHERE voter = %s AND post_id IN ({$marks})", array_merge( array( $table, $voter ), $ids ) ) );
 			foreach ( (array) $mine as $m ) {
 				$out[ (int) $m->post_id ]['my'] = (int) $m->vote;
