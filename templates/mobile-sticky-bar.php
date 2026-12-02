@@ -22,7 +22,8 @@ $shrikant_article_engagement_mobile_sticky_style = $mobile_sticky_style ?? 'floa
 			<button type="button" 
 				class="shrikant-ae-sticky-btn shrikant-ae-btn--like <?php echo $has_liked ? 'is-liked' : ''; ?>" 
 				data-post-id="<?php echo esc_attr( $post_id ); ?>"
-				aria-label="<?php echo $has_liked ? esc_attr__( 'Unlike this article', 'shrikant-article-engagement' ) : esc_attr__( 'Like this article', 'shrikant-article-engagement' ); ?>">
+				aria-pressed="false"
+				aria-label="<?php echo esc_attr( Shrikant_Article_Engagement_Settings::get( 'like_text', __( 'Like', 'shrikant-article-engagement' ) ) . ' ' . $like_count_fmt ); ?>">
 				<span class="shrikant-ae-icon" aria-hidden="true">
 					<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.58 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
 				</span>

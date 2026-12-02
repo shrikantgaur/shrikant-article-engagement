@@ -114,13 +114,18 @@ document.addEventListener('DOMContentLoaded', function () {
 			var on = state.my === 1;
 			b.classList.toggle('is-liked', on);
 			b.setAttribute('aria-pressed', on ? 'true' : 'false');
+			var label = on ? (config.liked_text || 'Liked') : (config.like_text || 'Like');
 			if (config.vote_style !== 'helpful') {
-				b.setAttribute('aria-label', on ? (config.liked_aria || 'Unlike this article') : (config.like_aria || 'Like this article'));
 				var t = b.querySelector('.shrikant-ae-like-text');
-				if (t) { t.textContent = on ? (config.liked_text || 'Liked') : (config.like_text || 'Like'); }
+				if (t) { t.textContent = label; }
 			}
 			var c = b.querySelector('.shrikant-ae-like-count, .shrikant-ae-sticky-count');
 			if (c) { c.textContent = state.up_label; c.hidden = !state.show_count; }
+			// The sticky button shows only an icon and a number: its name must include
+			// that number (WCAG 2.5.3). The main button is named by its visible text.
+			if (b.classList.contains('shrikant-ae-sticky-btn')) {
+				b.setAttribute('aria-label', label + (state.show_count ? ' ' + state.up_label : ''));
+			}
 		});
 		document.querySelectorAll('.shrikant-ae-btn--down[data-post-id="' + id + '"]').forEach(function (b) {
 			var on = state.my === -1;
