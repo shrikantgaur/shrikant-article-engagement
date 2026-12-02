@@ -1,6 +1,11 @@
 <?php
 /**
- * Likes management class for Shrikant Article Engagement.
+ * Likes for Shrikant Article Engagement.
+ *
+ * Since 1.1 votes live in their own table (see class-votes.php) and the front end
+ * talks to the REST API (class-rest.php). This class keeps the count helpers and the
+ * 1.0 admin-ajax endpoint, which now writes to the same table, so a page cached
+ * before the update still counts correctly.
  *
  * @package Shrikant_Article_Engagement
  */
@@ -13,6 +18,7 @@ class Shrikant_Article_Engagement_Likes {
 
 	public const META_LIKE_COUNT = '_shrikant_article_engagement_like_count';
 	public const USER_META_LIKES = '_shrikant_article_engagement_liked_posts';
+	public const VOTER_COOKIE    = 'shrikant_ae_vid';
 
 	/**
 	 * Register hooks.
@@ -20,6 +26,7 @@ class Shrikant_Article_Engagement_Likes {
 	public function register_hooks(): void {
 		add_action( 'wp_ajax_shrikant_ae_toggle_like', array( $this, 'ajax_toggle_like' ) );
 		add_action( 'wp_ajax_nopriv_shrikant_ae_toggle_like', array( $this, 'ajax_toggle_like' ) );
+		add_action( 'before_delete_post', array( 'Shrikant_Article_Engagement_Votes', 'delete_for_post' ) );
 	}
 
 	/**
@@ -35,21 +42,24 @@ class Shrikant_Article_Engagement_Likes {
 	}
 
 	/**
-	 * Check if current user or guest has liked the post.
+	 * Whether this visitor has liked the post, as known on the server.
+	 *
+	 * Pages are often served from a full-page cache, so the button is rendered
+	 * neutral and the browser fills in the visitor's own state after load. This
+	 * stays for themes that call it directly.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return bool
 	 */
 	public static function has_user_liked( int $post_id ): bool {
-		if ( is_user_logged_in() ) {
-			$user_id     = get_current_user_id();
-			$liked_posts = (array) get_user_meta( $user_id, self::USER_META_LIKES, true );
-			return in_array( $post_id, $liked_posts, true );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$raw   = isset( $_COOKIE[ self::VOTER_COOKIE ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ self::VOTER_COOKIE ] ) ) : '';
+		$voter = Shrikant_Article_Engagement_Votes::voter_key( $raw );
+		if ( ! $voter ) {
+			return false;
 		}
-
-		// Guest user cookie check
-		$cookie_name = 'shrikant_ae_liked_' . $post_id;
-		return ! empty( $_COOKIE[ $cookie_name ] );
+		$state = Shrikant_Article_Engagement_Votes::state( array( $post_id ), $voter );
+		return 1 === ( $state[ $post_id ]['my'] ?? 0 );
 	}
 
 	/**
@@ -69,94 +79,44 @@ class Shrikant_Article_Engagement_Likes {
 	}
 
 	/**
-	 * AJAX handler for toggling Like state.
+	 * 1.0 admin-ajax endpoint, kept for pages cached before the update. Toggles a like
+	 * for the visitor id in the shrikant_ae_vid cookie.
 	 */
 	public function ajax_toggle_like(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
 		if ( ! Shrikant_Article_Engagement_Security::verify_nonce( $nonce ) ) {
-			wp_send_json_error(
-				array( 'message' => __( 'Security check failed. Please refresh the page.', 'shrikant-article-engagement' ) ),
-				403
-			);
+			wp_send_json_error( array( 'message' => __( 'Security check failed. Please refresh the page.', 'shrikant-article-engagement' ) ), 403 );
 		}
-
-		// Check if likes are enabled
-		if ( ! Shrikant_Article_Engagement_Settings::get( 'enable_likes', true ) ) {
-			wp_send_json_error(
-				array( 'message' => __( 'Likes are currently disabled.', 'shrikant-article-engagement' ) ),
-				400
-			);
-		}
-
-		// Validate Post ID
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$post_id = isset( $_POST['post_id'] ) ? (int) $_POST['post_id'] : 0;
-		$post    = get_post( $post_id );
-		if ( ! $post || 'publish' !== $post->post_status ) {
-			wp_send_json_error(
-				array( 'message' => __( 'Invalid article.', 'shrikant-article-engagement' ) ),
-				404
-			);
+		if ( ! Shrikant_Article_Engagement_Rest::votable( $post_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid article.', 'shrikant-article-engagement' ) ), 404 );
 		}
-
-		// Rate limiting check
 		if ( Shrikant_Article_Engagement_Settings::get( 'rate_limiting_enabled', true ) ) {
-			if ( ! Shrikant_Article_Engagement_Rate_Limiter::check_rate_limit( 'like', 30, 1 ) ) {
-				wp_send_json_error(
-					array( 'message' => __( 'Too many requests. Please wait a moment.', 'shrikant-article-engagement' ) ),
-					429
-				);
+			if ( ! Shrikant_Article_Engagement_Rate_Limiter::check_rate_limit( 'vote', 30, 1 ) ) {
+				wp_send_json_error( array( 'message' => __( 'Too many requests. Please wait a moment.', 'shrikant-article-engagement' ) ), 429 );
 			}
-			Shrikant_Article_Engagement_Rate_Limiter::record_action( 'like', 1 );
+			Shrikant_Article_Engagement_Rate_Limiter::record_action( 'vote', 1 );
 		}
-
-		$current_count = self::get_like_count( $post_id );
-		$is_liked      = self::has_user_liked( $post_id );
-
-		if ( $is_liked ) {
-			// Unlike operation
-			$new_count = max( 0, $current_count - 1 );
-			update_post_meta( $post_id, self::META_LIKE_COUNT, $new_count );
-
-			if ( is_user_logged_in() ) {
-				$user_id     = get_current_user_id();
-				$liked_posts = (array) get_user_meta( $user_id, self::USER_META_LIKES, true );
-				$liked_posts = array_diff( $liked_posts, array( $post_id ) );
-				update_user_meta( $user_id, self::USER_META_LIKES, array_values( $liked_posts ) );
-			}
-
-			// Clear cookie response
-			setcookie( 'shrikant_ae_liked_' . $post_id, '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
-			$now_liked = false;
-		} else {
-			// Like operation
-			$new_count = $current_count + 1;
-			update_post_meta( $post_id, self::META_LIKE_COUNT, $new_count );
-
-			if ( is_user_logged_in() ) {
-				$user_id     = get_current_user_id();
-				$liked_posts = (array) get_user_meta( $user_id, self::USER_META_LIKES, true );
-				if ( ! in_array( $post_id, $liked_posts, true ) ) {
-					$liked_posts[] = $post_id;
-					update_user_meta( $user_id, self::USER_META_LIKES, array_values( $liked_posts ) );
-				}
-			}
-
-			// Set cookie response (valid for 1 year)
-			setcookie( 'shrikant_ae_liked_' . $post_id, '1', time() + YEAR_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
-			$now_liked = true;
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$raw = isset( $_COOKIE[ self::VOTER_COOKIE ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ self::VOTER_COOKIE ] ) ) : '';
+		if ( ! Shrikant_Article_Engagement_Votes::voter_key( $raw ) ) {
+			$raw = bin2hex( random_bytes( 16 ) );
+			setcookie( self::VOTER_COOKIE, $raw, time() + 2 * YEAR_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), false );
 		}
+		$voter = Shrikant_Article_Engagement_Votes::voter_key( $raw );
+		$now   = Shrikant_Article_Engagement_Votes::state( array( $post_id ), $voter )[ $post_id ]['my'] ?? 0;
+		$s     = Shrikant_Article_Engagement_Votes::cast( $post_id, $voter, 1 === $now ? 0 : 1 );
 
 		$like_text  = Shrikant_Article_Engagement_Settings::get( 'like_text', __( 'Like', 'shrikant-article-engagement' ) );
 		$liked_text = Shrikant_Article_Engagement_Settings::get( 'liked_text', __( 'Liked', 'shrikant-article-engagement' ) );
-
 		wp_send_json_success(
-			array( 'count'           => $new_count,
-				'count_formatted' => self::format_count( $new_count ),
-				'liked'           => $now_liked,
-				'btn_text'        => $now_liked ? $liked_text : $like_text,
-				'message'         => $now_liked ? __( 'Article liked!', 'shrikant-article-engagement' ) : __( 'Article unliked.', 'shrikant-article-engagement' ),
+			array(
+				'count'           => $s['up'],
+				'count_formatted' => self::format_count( $s['up'] ),
+				'liked'           => 1 === $s['my'],
+				'btn_text'        => 1 === $s['my'] ? $liked_text : $like_text,
 			)
 		);
 	}

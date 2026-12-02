@@ -413,6 +413,86 @@ class Shrikant_Article_Engagement_Admin {
 										</div>
 									</div>
 
+									<div class="shrikant-ae-field-row">
+										<div class="shrikant-ae-field-info">
+											<label class="shrikant-ae-field-title" for="sae_opt_like_text"><?php esc_html_e( 'Like Button Text', 'shrikant-article-engagement' ); ?></label>
+											<p class="shrikant-ae-field-desc"><?php esc_html_e( 'In “Was this helpful?” mode this is the Yes button.', 'shrikant-article-engagement' ); ?></p>
+										</div>
+										<div class="shrikant-ae-field-control">
+											<input type="text" class="regular-text" name="<?php echo esc_attr( $option_name ); ?>[like_text]" id="sae_opt_like_text" value="<?php echo esc_attr( $options['like_text'] ?? '' ); ?>" />
+										</div>
+									</div>
+
+									<div class="shrikant-ae-field-row">
+										<div class="shrikant-ae-field-info">
+											<label class="shrikant-ae-field-title" for="sae_opt_liked_text"><?php esc_html_e( 'Text After Liking', 'shrikant-article-engagement' ); ?></label>
+										</div>
+										<div class="shrikant-ae-field-control">
+											<input type="text" class="regular-text" name="<?php echo esc_attr( $option_name ); ?>[liked_text]" id="sae_opt_liked_text" value="<?php echo esc_attr( $options['liked_text'] ?? '' ); ?>" />
+										</div>
+									</div>
+
+									<div class="shrikant-ae-field-row">
+										<div class="shrikant-ae-field-info">
+											<label class="shrikant-ae-field-title" for="sae_opt_count_min"><?php esc_html_e( 'Show the Count From', 'shrikant-article-engagement' ); ?></label>
+											<p class="shrikant-ae-field-desc"><?php esc_html_e( 'Hide the like count until an article has this many likes. 0 = always show.', 'shrikant-article-engagement' ); ?></p>
+										</div>
+										<div class="shrikant-ae-field-control">
+											<input type="number" min="0" max="1000" class="small-text" name="<?php echo esc_attr( $option_name ); ?>[count_min]" id="sae_opt_count_min" value="<?php echo esc_attr( (string) ( $options['count_min'] ?? 0 ) ); ?>" />
+										</div>
+									</div>
+
+									<div class="shrikant-ae-field-row">
+										<div class="shrikant-ae-field-info">
+											<label class="shrikant-ae-field-title" for="sae_opt_vote_style"><?php esc_html_e( 'Vote Style', 'shrikant-article-engagement' ); ?></label>
+											<p class="shrikant-ae-field-desc"><?php esc_html_e( '“Was this helpful?” adds a No button and asks readers what was missing — see the answers under Insights.', 'shrikant-article-engagement' ); ?></p>
+										</div>
+										<div class="shrikant-ae-field-control">
+											<select name="<?php echo esc_attr( $option_name ); ?>[vote_style]" id="sae_opt_vote_style">
+												<option value="like" <?php selected( $options['vote_style'] ?? 'like', 'like' ); ?>><?php esc_html_e( 'Like button', 'shrikant-article-engagement' ); ?></option>
+												<option value="helpful" <?php selected( $options['vote_style'] ?? 'like', 'helpful' ); ?>><?php esc_html_e( 'Was this helpful? (Yes / No)', 'shrikant-article-engagement' ); ?></option>
+											</select>
+										</div>
+									</div>
+
+									<div class="shrikant-ae-field-row">
+										<div class="shrikant-ae-field-info">
+											<label class="shrikant-ae-field-title" for="sae_opt_helpful_question"><?php esc_html_e( 'Question', 'shrikant-article-engagement' ); ?></label>
+										</div>
+										<div class="shrikant-ae-field-control">
+											<input type="text" class="regular-text" name="<?php echo esc_attr( $option_name ); ?>[helpful_question]" id="sae_opt_helpful_question" value="<?php echo esc_attr( $options['helpful_question'] ?? '' ); ?>" />
+										</div>
+									</div>
+
+									<div class="shrikant-ae-field-row">
+										<div class="shrikant-ae-field-info">
+											<label class="shrikant-ae-field-title" for="sae_opt_down_text"><?php esc_html_e( '“No” Button Text', 'shrikant-article-engagement' ); ?></label>
+											<p class="shrikant-ae-field-desc"><?php esc_html_e( 'The Yes button uses the Like text above.', 'shrikant-article-engagement' ); ?></p>
+										</div>
+										<div class="shrikant-ae-field-control">
+											<input type="text" class="regular-text" name="<?php echo esc_attr( $option_name ); ?>[down_text]" id="sae_opt_down_text" value="<?php echo esc_attr( $options['down_text'] ?? '' ); ?>" />
+										</div>
+									</div>
+
+									<div class="shrikant-ae-field-row">
+										<div class="shrikant-ae-field-info">
+											<label class="shrikant-ae-field-title" for="sae_opt_down_reasons"><?php esc_html_e( 'Reasons to Offer', 'shrikant-article-engagement' ); ?></label>
+											<p class="shrikant-ae-field-desc"><?php esc_html_e( 'One per line, up to 8. Shown after “No”.', 'shrikant-article-engagement' ); ?></p>
+										</div>
+										<div class="shrikant-ae-field-control">
+											<textarea rows="4" class="large-text" name="<?php echo esc_attr( $option_name ); ?>[down_reasons]" id="sae_opt_down_reasons"><?php echo esc_textarea( $options['down_reasons'] ?? '' ); ?></textarea>
+										</div>
+									</div>
+
+									<div class="shrikant-ae-field-row">
+										<div class="shrikant-ae-field-info">
+											<label class="shrikant-ae-field-title" for="sae_opt_thanks_text"><?php esc_html_e( 'Thank-you Message', 'shrikant-article-engagement' ); ?></label>
+										</div>
+										<div class="shrikant-ae-field-control">
+											<input type="text" class="regular-text" name="<?php echo esc_attr( $option_name ); ?>[thanks_text]" id="sae_opt_thanks_text" value="<?php echo esc_attr( $options['thanks_text'] ?? '' ); ?>" />
+										</div>
+									</div>
+
 									<div class="shrikant-ae-divider"></div>
 
 									<div class="shrikant-ae-field-row">

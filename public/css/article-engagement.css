@@ -633,3 +633,92 @@ button.shrikant-ae-button--primary:hover,
 	}
 }
 
+
+/* ==========================================================================
+   1.1 — "Was this helpful?", vote status, reasons panel
+   ========================================================================== */
+.shrikant-ae-question {
+	font-weight: 600;
+	color: var(--shrikant-ae-text);
+	margin-right: 4px;
+	align-self: center;
+}
+.shrikant-ae-btn--down.is-down {
+	color: #b42318;
+	background: #fef3f2;
+}
+.shrikant-ae-btn--down.is-down .shrikant-ae-icon {
+	color: #b42318;
+	transform: scale(1.1);
+}
+.shrikant-ae-btn.is-busy {
+	opacity: 0.6;
+	cursor: progress;
+}
+.shrikant-ae-count[hidden] {
+	display: none !important;
+}
+.shrikant-ae-status {
+	margin: 8px 0 0;
+	font-size: 0.9em;
+	color: var(--shrikant-ae-text-secondary);
+	min-height: 1.2em;
+}
+.shrikant-ae-why {
+	margin-top: 12px;
+	padding: 14px 16px;
+	border: 1px solid var(--shrikant-ae-border);
+	border-radius: var(--shrikant-ae-radius-md);
+	background: var(--shrikant-ae-bg-soft);
+	display: grid;
+	gap: 10px;
+	max-width: 520px;
+}
+.shrikant-ae-why[hidden] {
+	display: none;
+}
+.shrikant-ae-why fieldset {
+	border: 0;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 6px;
+}
+.shrikant-ae-why legend {
+	font-weight: 600;
+	margin-bottom: 4px;
+	padding: 0;
+	color: var(--shrikant-ae-text);
+}
+.shrikant-ae-reason {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	cursor: pointer;
+	color: var(--shrikant-ae-text);
+}
+.shrikant-ae-note-label {
+	font-size: 0.9em;
+	color: var(--shrikant-ae-text-secondary);
+}
+.shrikant-ae-why textarea {
+	width: 100%;
+	box-sizing: border-box;
+	border: 1px solid var(--shrikant-ae-border);
+	border-radius: var(--shrikant-ae-radius-sm);
+	padding: 8px 10px;
+	font: inherit;
+	resize: vertical;
+	background: var(--shrikant-ae-bg);
+	color: var(--shrikant-ae-text);
+}
+.shrikant-ae-why-send {
+	justify-self: start;
+}
+
+/* Themes often colour every link in a post; keep the engagement buttons readable. */
+.shrikant-article-engagement a.shrikant-ae-btn,
+.shrikant-ae-sticky-bar a.shrikant-ae-sticky-btn {
+	color: var(--shrikant-ae-text);
+	text-decoration: none;
+}
