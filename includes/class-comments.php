@@ -226,7 +226,9 @@ class Shrikant_Article_Engagement_Comments {
 		$ts_token     = Shrikant_Article_Engagement_Security::generate_timestamp_token();
 		
 		echo $nonce_field; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '<div style="position: absolute; left: -9999px; top: -9999px; height: 0; width: 0; overflow: hidden;" aria-hidden="true">';
+		// display:none, not an off-screen position: browsers' autofill fills off-screen
+		// fields (and then real visitors are flagged as spam), but not unrendered ones.
+		echo '<div style="display: none !important;" aria-hidden="true">';
 		echo '<input type="text" name="shrikant_ae_hp" tabindex="-1" value="" autocomplete="off" />';
 		echo sprintf( '<input type="hidden" name="shrikant_ae_ts" value="%s" />', esc_attr( $ts_token ) );
 		echo '</div>';
@@ -247,6 +249,12 @@ class Shrikant_Article_Engagement_Comments {
 
 		// Only run for frontend non-pingback/trackback comments
 		if ( 'pingback' === $commentdata['comment_type'] || 'trackback' === $commentdata['comment_type'] ) {
+			return $commentdata;
+		}
+
+		// Moderators are trusted, and the comment boxes in wp-admin do not carry this
+		// plugin's honeypot and timestamp fields, so the checks below would always fail.
+		if ( is_user_logged_in() && current_user_can( 'moderate_comments' ) ) {
 			return $commentdata;
 		}
 

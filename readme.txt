@@ -4,7 +4,7 @@ Tags: article engagement, likes, guest comments, social share, mobile sticky
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,11 @@ The following third-party web services are used when a visitor clicks to share a
 
 == Changelog ==
 
+= 1.1.1 =
+* Fix: real visitors were flagged as spam when the browser's autofill filled the hidden honeypot field.
+* Fix: admins and editors could not add or reply to comments from wp-admin ("You submitted the form too fast").
+* Fix: comment forms on pages served from a full-page cache for more than 24 hours failed the timing check; the form now fetches a fresh token (new `shrikant-ae/v1/form-token` endpoint).
+
 = 1.1.0 =
 * New: works behind full-page caches — counts and the visitor's own vote load after the page, so a liked article stays liked on the next visit.
 * New: "Was this helpful?" mode with Yes / No, reasons you choose, and an optional note.
@@ -106,3 +111,8 @@ The following third-party web services are used when a visitor clicks to share a
 
 = 1.0.0 =
 * Initial public release on WordPress.org.
+
+== Upgrade Notice ==
+
+= 1.1.1 =
+Fixes comments wrongly rejected as spam or "too fast" for visitors and admins. Recommended for every site.

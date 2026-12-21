@@ -222,6 +222,22 @@ document.addEventListener('DOMContentLoaded', function () {
 		api('/state?ids=' + ids.join(',')).then(function (j) { (j.posts || []).forEach(paint); }).catch(function () {});
 	}
 
+	// Comment form: the timestamp token in the page is as old as the page, which can
+	// be older than the token's 24 hours when a full-page cache serves it. Fetch a
+	// fresh one when the visitor first starts on the form; keep the old one on failure.
+	document.querySelectorAll('input[name="shrikant_ae_ts"]').forEach(function (input) {
+		var form = input.form;
+		if (!form || !config.rest_url) { return; }
+		var refresh = function () {
+			form.removeEventListener('focusin', refresh);
+			fetch(config.rest_url.replace(/\/$/, '') + '/form-token', { credentials: 'omit', cache: 'no-store' })
+				.then(function (r) { return r.ok ? r.json() : null; })
+				.then(function (j) { if (j && j.token) { input.value = j.token; } })
+				.catch(function () {});
+		};
+		form.addEventListener('focusin', refresh);
+	});
+
 	// ==========================================================================
 	// 3. Share Action & Modal Dialog
 	// ==========================================================================
