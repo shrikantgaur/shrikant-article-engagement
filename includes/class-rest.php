@@ -5,6 +5,7 @@
  *
  *   GET  /wp-json/shrikant-ae/v1/state?ids=12,34         counts (+ your vote)
  *   POST /wp-json/shrikant-ae/v1/vote  {post_id, vote, reason?, note?}
+ *   GET  /wp-json/shrikant-ae/v1/form-token               fresh comment-form timestamp (1.1.1+)
  *
  * The visitor is identified by the X-SAE-Voter header: an anonymous random id the
  * browser or app keeps (16–64 hex characters). No nonce is needed, so votes keep
@@ -60,6 +61,27 @@ class Shrikant_Article_Engagement_Rest {
 				),
 			)
 		);
+		register_rest_route(
+			self::NS,
+			'/form-token',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'get_form_token' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+	}
+
+	/**
+	 * GET /form-token: a fresh timestamp token for the comment form.
+	 *
+	 * The token printed in the form is as old as the page, and a page from a
+	 * full-page cache can be older than the token may be (24 hours). The front end
+	 * swaps in this one when the visitor starts on the form.
+	 */
+	public function get_form_token(): WP_REST_Response {
+		$this->no_cache();
+		return $this->reply( array( 'token' => Shrikant_Article_Engagement_Security::generate_timestamp_token() ) );
 	}
 
 	/**
